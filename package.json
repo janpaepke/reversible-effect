@@ -96,7 +96,7 @@
 		"markdown-toc-gen": "^1.2.0",
 		"prettier": "^3.9.9",
 		"publint": "^0.3.25",
-		"rollup": "^4.63.6",
+		"rollup": "^5.2.0",
 		"rollup-plugin-bundle-size": "^1.0.3",
 		"rollup-plugin-dts": "^6.5.1",
 		"rollup-plugin-license": "^3.7.1",
