@@ -41,6 +41,8 @@ expectTypeOf<EventMapOf<PermissionStatus>>().toExtend<PermissionStatusEventMap>(
 expectTypeOf<PermissionStatusEventMap>().toExtend<EventMapOf<PermissionStatus>>();
 expectTypeOf<EventMapOf<RTCDataChannel>>().toExtend<RTCDataChannelEventMap>();
 expectTypeOf<RTCDataChannelEventMap>().toExtend<EventMapOf<RTCDataChannel>>();
+expectTypeOf<EventMapOf<SerialPort>>().toExtend<SerialPortEventMap>();
+expectTypeOf<SerialPortEventMap>().toExtend<EventMapOf<SerialPort>>();
 expectTypeOf<EventMapOf<ServiceWorker>>().toExtend<ServiceWorkerEventMap>();
 expectTypeOf<ServiceWorkerEventMap>().toExtend<EventMapOf<ServiceWorker>>();
 expectTypeOf<EventMapOf<ServiceWorkerContainer>>().toExtend<ServiceWorkerContainerEventMap>();

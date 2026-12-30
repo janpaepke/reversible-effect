@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, test } from 'vitest';
-import { addReversibleEventListener } from '..';
+import { addReversibleEventListener } from '../src';
 
 declare global {
 	interface WindowEventMap {

@@ -1,0 +1,14 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		// referenced projects have to be able to emit, though nothing ever builds this one
+		"composite": true,
+		"noEmit": false,
+		"emitDeclarationOnly": true,
+		"outDir": "./node_modules/.tmp",
+		"allowJs": true,
+		"types": ["node"]
+	},
+	"include": ["*.config.mts", "package.json", "scripts", "test/eventMaps.test.ts"],
+	"exclude": []
+}

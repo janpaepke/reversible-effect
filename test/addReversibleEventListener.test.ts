@@ -1,5 +1,5 @@
 import { describe, test, expect, afterEach, vi } from 'vitest';
-import { addReversibleEventListener } from '..';
+import { addReversibleEventListener } from '../src';
 
 afterEach(() => {
 	vi.resetModules();

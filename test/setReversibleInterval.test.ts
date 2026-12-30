@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
-import { setReversibleInterval } from '..';
+import { setReversibleInterval } from '../src';
 
 beforeAll(() => {
 	vi.useFakeTimers();
@@ -14,7 +14,7 @@ afterEach(() => {
 describe('setReversibleInterval', () => {
 	test('triggers', () => {
 		const callback = vi.fn();
-		vi.spyOn(global, 'setInterval');
+		vi.spyOn(globalThis, 'setInterval');
 		setReversibleInterval(callback, 1000);
 		expect(setInterval).toHaveBeenCalledTimes(1);
 		expect(setInterval).toHaveBeenLastCalledWith(callback, 1000);
@@ -28,7 +28,7 @@ describe('setReversibleInterval', () => {
 	});
 	test('cancels', () => {
 		const callback = vi.fn();
-		vi.spyOn(global, 'clearInterval');
+		vi.spyOn(globalThis, 'clearInterval');
 		const cancel = setReversibleInterval(callback, 1000);
 		expect(callback).not.toHaveBeenCalled();
 		expect(clearInterval).not.toHaveBeenCalled();
@@ -39,7 +39,7 @@ describe('setReversibleInterval', () => {
 	});
 	test('passes extra arguments on to the callback', () => {
 		const callback = vi.fn();
-		vi.spyOn(global, 'setInterval');
+		vi.spyOn(globalThis, 'setInterval');
 		setReversibleInterval(callback, 1000, 'an argument', 2);
 		expect(setInterval).toHaveBeenLastCalledWith(callback, 1000, 'an argument', 2);
 		vi.runOnlyPendingTimers();

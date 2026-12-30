@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
-import { requestReversibleAnimationFrame } from '..';
+import { requestReversibleAnimationFrame } from '../src';
 
 beforeAll(() => {
 	vi.useFakeTimers();

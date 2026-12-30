@@ -14,11 +14,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import prettier from 'prettier';
+import { format as oxfmt } from 'oxfmt';
+import formatConfig from '../oxfmt.config.mts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-/* asked through the compiler API: the `typescript` package may be an API shim that ships no lib files of its own */
-const typescriptLib = dirname(createRequire(import.meta.url)('typescript').getDefaultLibFilePath({}));
+/* TypeScript's lib files ship with its platform-specific compiler package */
+const { resolve: resolveFrom } = createRequire(createRequire(import.meta.url).resolve('typescript/package.json'));
+const typescriptLib = resolve(
+	dirname(resolveFrom(`@typescript/typescript-${process.platform}-${process.arch}/package.json`)),
+	'lib'
+);
 
 /**
  * TypeScript lib files to read, the type check file generated for each environment, and pairs every lib must
@@ -66,7 +71,9 @@ const assertExpected = (lib, pairs, expected) => {
 	}
 };
 
-const compareTargets = ([a], [b]) => a.localeCompare(b);
+/* a fixed locale keeps the output independent of the machine generating it */
+const compareNames = (a, b) => a.localeCompare(b, 'en');
+const compareTargets = ([a], [b]) => compareNames(a, b);
 
 const renderSource = pairs => `${header(
 	"Every global event target in TypeScript's DOM and web worker libs, paired with its event map.",
@@ -82,14 +89,14 @@ ${pairs.map(([target, map]) => `\t| [GlobalInstance<'${target}'>, ${map}]`).join
  * their names resolve everywhere: where the environment provides them, these merge with the real maps (including
  * any augmentations, such as custom events a bundler adds to \`WindowEventMap\`); elsewhere they stay empty and unused.
  */
-/* eslint-disable @typescript-eslint/no-empty-object-type */
+/* oxlint-disable typescript/no-empty-object-type */
 declare global {
 ${[...new Set(pairs.map(([, map]) => map))]
-	.sort()
+	.sort(compareNames)
 	.map(map => `\tinterface ${map} {}`)
 	.join('\n')}
 }
-/* eslint-enable @typescript-eslint/no-empty-object-type */
+/* oxlint-enable typescript/no-empty-object-type */
 `;
 
 /*
@@ -112,8 +119,11 @@ ${pairs
 	.join('\n')}
 `;
 
-const format = async (file, content) =>
-	prettier.format(content, { ...(await prettier.resolveConfig(resolve(root, file))), filepath: resolve(root, file) });
+const format = async (file, content) => {
+	const { code, errors } = await oxfmt(file, content, formatConfig);
+	if (errors.length > 0) throw new Error(`${file}: ${errors.map(({ message }) => message).join(', ')}`);
+	return code;
+};
 
 /** @returns {Promise<Record<string, string>>} generated file contents, keyed by path relative to the package root */
 export const generate = async () => {

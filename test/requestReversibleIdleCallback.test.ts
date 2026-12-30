@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterEach, vi } from 'vitest';
-import { requestReversibleIdleCallback } from '..';
+import { requestReversibleIdleCallback } from '../src';
 
 // jsdom doesn't support requestIdleCallback, so we mock it
 let idleHandle = 0;

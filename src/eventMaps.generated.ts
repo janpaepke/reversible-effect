@@ -17,12 +17,14 @@ export type EventMapMap =
 	| [GlobalInstance<'BaseAudioContext'>, BaseAudioContextEventMap]
 	| [GlobalInstance<'BroadcastChannel'>, BroadcastChannelEventMap]
 	| [GlobalInstance<'CanvasCaptureMediaStreamTrack'>, MediaStreamTrackEventMap]
+	| [GlobalInstance<'CloseWatcher'>, CloseWatcherEventMap]
 	| [GlobalInstance<'ConstantSourceNode'>, AudioScheduledSourceNodeEventMap]
 	| [GlobalInstance<'CookieStore'>, CookieStoreEventMap]
 	| [GlobalInstance<'CSSAnimation'>, AnimationEventMap]
 	| [GlobalInstance<'CSSTransition'>, AnimationEventMap]
 	| [GlobalInstance<'DedicatedWorkerGlobalScope'>, DedicatedWorkerGlobalScopeEventMap]
 	| [GlobalInstance<'Document'>, DocumentEventMap]
+	| [GlobalInstance<'DocumentPictureInPicture'>, DocumentPictureInPictureEventMap]
 	| [GlobalInstance<'Element'>, ElementEventMap]
 	| [GlobalInstance<'EventSource'>, EventSourceEventMap]
 	| [GlobalInstance<'FileReader'>, FileReaderEventMap]
@@ -136,6 +138,7 @@ export type EventMapMap =
 	| [GlobalInstance<'RTCSctpTransport'>, RTCSctpTransportEventMap]
 	| [GlobalInstance<'ScreenOrientation'>, ScreenOrientationEventMap]
 	| [GlobalInstance<'ScriptProcessorNode'>, ScriptProcessorNodeEventMap]
+	| [GlobalInstance<'SerialPort'>, SerialPortEventMap]
 	| [GlobalInstance<'ServiceWorker'>, ServiceWorkerEventMap]
 	| [GlobalInstance<'ServiceWorkerContainer'>, ServiceWorkerContainerEventMap]
 	| [GlobalInstance<'ServiceWorkerGlobalScope'>, ServiceWorkerGlobalScopeEventMap]
@@ -241,7 +244,7 @@ export type EventMapMap =
  * their names resolve everywhere: where the environment provides them, these merge with the real maps (including
  * any augmentations, such as custom events a bundler adds to `WindowEventMap`); elsewhere they stay empty and unused.
  */
-/* eslint-disable @typescript-eslint/no-empty-object-type */
+/* oxlint-disable typescript/no-empty-object-type */
 declare global {
 	interface AbortSignalEventMap {}
 	interface AbstractWorkerEventMap {}
@@ -252,9 +255,11 @@ declare global {
 	interface AudioWorkletNodeEventMap {}
 	interface BaseAudioContextEventMap {}
 	interface BroadcastChannelEventMap {}
+	interface CloseWatcherEventMap {}
 	interface CookieStoreEventMap {}
 	interface DedicatedWorkerGlobalScopeEventMap {}
 	interface DocumentEventMap {}
+	interface DocumentPictureInPictureEventMap {}
 	interface ElementEventMap {}
 	interface EventSourceEventMap {}
 	interface FileReaderEventMap {}
@@ -268,9 +273,6 @@ declare global {
 	interface IDBDatabaseEventMap {}
 	interface IDBOpenDBRequestEventMap {}
 	interface IDBTransactionEventMap {}
-	interface MIDIAccessEventMap {}
-	interface MIDIInputEventMap {}
-	interface MIDIPortEventMap {}
 	interface MathMLElementEventMap {}
 	interface MediaDevicesEventMap {}
 	interface MediaKeySessionEventMap {}
@@ -280,6 +282,9 @@ declare global {
 	interface MediaStreamEventMap {}
 	interface MediaStreamTrackEventMap {}
 	interface MessagePortEventMap {}
+	interface MIDIAccessEventMap {}
+	interface MIDIInputEventMap {}
+	interface MIDIPortEventMap {}
 	interface NavigationEventMap {}
 	interface NavigationHistoryEntryEventMap {}
 	interface NotificationEventMap {}
@@ -290,17 +295,16 @@ declare global {
 	interface PerformanceEventMap {}
 	interface PermissionStatusEventMap {}
 	interface PictureInPictureWindowEventMap {}
-	interface RTCDTMFSenderEventMap {}
+	interface RemotePlaybackEventMap {}
 	interface RTCDataChannelEventMap {}
 	interface RTCDtlsTransportEventMap {}
+	interface RTCDTMFSenderEventMap {}
 	interface RTCIceTransportEventMap {}
 	interface RTCPeerConnectionEventMap {}
 	interface RTCSctpTransportEventMap {}
-	interface RemotePlaybackEventMap {}
-	interface SVGElementEventMap {}
-	interface SVGSVGElementEventMap {}
 	interface ScreenOrientationEventMap {}
 	interface ScriptProcessorNodeEventMap {}
+	interface SerialPortEventMap {}
 	interface ServiceWorkerContainerEventMap {}
 	interface ServiceWorkerEventMap {}
 	interface ServiceWorkerGlobalScopeEventMap {}
@@ -311,6 +315,8 @@ declare global {
 	interface SourceBufferListEventMap {}
 	interface SpeechSynthesisEventMap {}
 	interface SpeechSynthesisUtteranceEventMap {}
+	interface SVGElementEventMap {}
+	interface SVGSVGElementEventMap {}
 	interface TaskSignalEventMap {}
 	interface TextTrackCueEventMap {}
 	interface TextTrackEventMap {}
@@ -326,4 +332,4 @@ declare global {
 	interface XMLHttpRequestEventMap {}
 	interface XMLHttpRequestEventTargetEventMap {}
 }
-/* eslint-enable @typescript-eslint/no-empty-object-type */
+/* oxlint-enable typescript/no-empty-object-type */

@@ -27,6 +27,8 @@ expectTypeOf<EventMapOf<BroadcastChannel>>().toExtend<BroadcastChannelEventMap>(
 expectTypeOf<BroadcastChannelEventMap>().toExtend<EventMapOf<BroadcastChannel>>();
 expectTypeOf<EventMapOf<CanvasCaptureMediaStreamTrack>>().toExtend<MediaStreamTrackEventMap>();
 expectTypeOf<MediaStreamTrackEventMap>().toExtend<EventMapOf<CanvasCaptureMediaStreamTrack>>();
+expectTypeOf<EventMapOf<CloseWatcher>>().toExtend<CloseWatcherEventMap>();
+expectTypeOf<CloseWatcherEventMap>().toExtend<EventMapOf<CloseWatcher>>();
 expectTypeOf<EventMapOf<ConstantSourceNode>>().toExtend<AudioScheduledSourceNodeEventMap>();
 expectTypeOf<AudioScheduledSourceNodeEventMap>().toExtend<EventMapOf<ConstantSourceNode>>();
 expectTypeOf<EventMapOf<CookieStore>>().toExtend<CookieStoreEventMap>();
@@ -37,6 +39,8 @@ expectTypeOf<EventMapOf<CSSTransition>>().toExtend<AnimationEventMap>();
 expectTypeOf<AnimationEventMap>().toExtend<EventMapOf<CSSTransition>>();
 expectTypeOf<EventMapOf<Document>>().toExtend<DocumentEventMap>();
 expectTypeOf<DocumentEventMap>().toExtend<EventMapOf<Document>>();
+expectTypeOf<EventMapOf<DocumentPictureInPicture>>().toExtend<DocumentPictureInPictureEventMap>();
+expectTypeOf<DocumentPictureInPictureEventMap>().toExtend<EventMapOf<DocumentPictureInPicture>>();
 expectTypeOf<EventMapOf<Element>>().toExtend<ElementEventMap>();
 expectTypeOf<ElementEventMap>().toExtend<EventMapOf<Element>>();
 expectTypeOf<EventMapOf<EventSource>>().toExtend<EventSourceEventMap>();
@@ -263,6 +267,8 @@ expectTypeOf<EventMapOf<ScreenOrientation>>().toExtend<ScreenOrientationEventMap
 expectTypeOf<ScreenOrientationEventMap>().toExtend<EventMapOf<ScreenOrientation>>();
 expectTypeOf<EventMapOf<ScriptProcessorNode>>().toExtend<ScriptProcessorNodeEventMap>();
 expectTypeOf<ScriptProcessorNodeEventMap>().toExtend<EventMapOf<ScriptProcessorNode>>();
+expectTypeOf<EventMapOf<SerialPort>>().toExtend<SerialPortEventMap>();
+expectTypeOf<SerialPortEventMap>().toExtend<EventMapOf<SerialPort>>();
 expectTypeOf<EventMapOf<ServiceWorker>>().toExtend<ServiceWorkerEventMap>();
 expectTypeOf<ServiceWorkerEventMap>().toExtend<EventMapOf<ServiceWorker>>();
 expectTypeOf<EventMapOf<ServiceWorkerContainer>>().toExtend<ServiceWorkerContainerEventMap>();
