@@ -79,7 +79,15 @@ function addReversibleEventListener(
 	options?: AddListenerOptions
 ): () => void {
 	target.addEventListener(type, listener, options);
-	return target.removeEventListener.bind(target, type, listener, options);
+	const capture = isCapturing(options); // read after adding, because the target may set it
+	const remove = target.removeEventListener.bind(target, type, listener);
+	// Listeners are matched by their capture flag, so if it changed since adding, the original value is restored.
+	// Otherwise `options` itself is passed, because custom targets may compare it by identity.
+	return () => remove(isCapturing(options) === capture ? options : { ...(options as object), capture });
+}
+
+function isCapturing(options?: AddListenerOptions) {
+	return Boolean(typeof options === 'object' ? options?.capture : options);
 }
 
 export default addReversibleEventListener;

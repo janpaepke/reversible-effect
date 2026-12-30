@@ -50,6 +50,15 @@ function runRuntimeChecks(lib, loader) {
 	target.dispatchEvent(new Event('ping'));
 	assert.strictEqual(events, 1, 'reversed listener should not have received the event');
 
+	// Capturing listeners are only removed when the capture flag matches the one they were added with.
+	const captureOptions = { capture: true };
+	lib.addReversibleEventListener(target, 'capture', () => events++, captureOptions)();
+	const removeMutated = lib.addReversibleEventListener(target, 'capture', () => events++, captureOptions);
+	captureOptions.capture = false;
+	removeMutated();
+	target.dispatchEvent(new Event('capture'));
+	assert.strictEqual(events, 1, 'reversed capturing listeners should not have received the event');
+
 	// Give the cancelled timers a window in which they would have fired if not reversed.
 	setTimeout(() => {
 		assert.strictEqual(timeoutFired, false, 'reversed timeout should not have fired');

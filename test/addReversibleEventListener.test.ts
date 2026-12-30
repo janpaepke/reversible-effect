@@ -34,16 +34,81 @@ describe('addReversibleEventListener', () => {
 		window.dispatchEvent(event);
 		expect(callback).not.toHaveBeenCalled();
 	});
-	test('cancels a capturing listener', () => {
+	// a listener is only removed when the capture flag matches
+	test.each([true, { capture: true }])('cancels a capturing listener added with %o', options => {
 		const callback = vi.fn();
-		const options = { capture: true }; // a listener is only removed when the capture flag matches
-		const removeSpy = vi.spyOn(window, 'removeEventListener');
 		const cancel = addReversibleEventListener(window, 'click', callback, options);
 		cancel();
-		expect(removeSpy).toHaveBeenLastCalledWith('click', callback, options);
 		window.dispatchEvent(new MouseEvent('click'));
 		expect(callback).not.toHaveBeenCalled();
-		removeSpy.mockRestore();
+	});
+	test.each([
+		{ added: { capture: true }, mutated: { capture: false } },
+		{ added: { capture: false }, mutated: { capture: true } },
+		{ added: {}, mutated: { capture: true } },
+	])('cancels when options changed from $added to $mutated', ({ added, mutated }) => {
+		const callback = vi.fn();
+		const options = { ...added };
+		const cancel = addReversibleEventListener(window, 'click', callback, options);
+		Object.assign(options, mutated);
+		cancel();
+		window.dispatchEvent(new MouseEvent('click'));
+		expect(callback).not.toHaveBeenCalled();
+	});
+	test('tolerates null as options', () => {
+		const callback = vi.fn();
+		// not allowed by the types, but by browsers
+		const cancel = addReversibleEventListener(window, 'click', callback, null as never);
+		cancel();
+		window.dispatchEvent(new MouseEvent('click'));
+		expect(callback).not.toHaveBeenCalled();
+	});
+	describe('with a custom target', () => {
+		const createTarget = () => ({ addEventListener: vi.fn(), removeEventListener: vi.fn() });
+
+		test('passes the same options object to both methods', () => {
+			const target = createTarget();
+			const listener = vi.fn();
+			const options = { capture: true, namespace: 'custom' };
+			const cancel = addReversibleEventListener(target, 'custom', listener, options);
+			expect(target.addEventListener).toHaveBeenCalledExactlyOnceWith('custom', listener, options);
+			expect(target.addEventListener.mock.lastCall?.[2]).toBe(options);
+			expect(target.removeEventListener).not.toHaveBeenCalled();
+			cancel();
+			expect(target.removeEventListener).toHaveBeenCalledExactlyOnceWith('custom', listener, options);
+			// the identity covers inherited options, too
+			expect(target.removeEventListener.mock.lastCall?.[2]).toBe(options);
+			expect(target.removeEventListener.mock.contexts).toEqual([target]);
+		});
+		test('passes the same options object when the target sets the capture flag itself', () => {
+			const target = createTarget();
+			const options: { capture?: boolean } = {};
+			target.addEventListener.mockImplementation(() => {
+				options.capture = true;
+			});
+			addReversibleEventListener(target, 'custom', vi.fn(), options)();
+			expect(target.removeEventListener.mock.lastCall?.[2]).toBe(options);
+		});
+		test('passes the same options object when an unset capture flag became false', () => {
+			const target = createTarget();
+			const options: { capture?: boolean } = {};
+			const cancel = addReversibleEventListener(target, 'custom', vi.fn(), options);
+			options.capture = false;
+			cancel();
+			expect(target.removeEventListener.mock.lastCall?.[2]).toBe(options);
+		});
+		test('keeps the other options when the capture flag changed', () => {
+			const target = createTarget();
+			const listener = vi.fn();
+			const options = { capture: true, namespace: 'custom' };
+			const cancel = addReversibleEventListener(target, 'custom', listener, options);
+			options.capture = false;
+			cancel();
+			expect(target.removeEventListener).toHaveBeenCalledExactlyOnceWith('custom', listener, {
+				capture: true,
+				namespace: 'custom',
+			});
+		});
 	});
 	test('accepts a listener object', () => {
 		const listener = { handleEvent: vi.fn() };
