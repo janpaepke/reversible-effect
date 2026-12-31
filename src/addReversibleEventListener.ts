@@ -58,8 +58,6 @@ type ScopeOf<
  */
 type DescribedTarget<T> = T extends GlobalTarget ? ScopeOf<T> : T;
 
-type TargetsWithSpecificEvents = EventMapMap[0] | GlobalTarget;
-
 type UnionToIntersection<U> = (U extends unknown ? (union: U) => void : never) extends (intersection: infer I) => void
 	? I
 	: never;
@@ -88,8 +86,9 @@ export type EventMapOf<T> = UnionToIntersection<MatchingEventMaps<DescribedTarge
  * @see https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener
  */
 
-// Overload: Dom Targets with known events
-function addReversibleEventListener<T extends TargetsWithSpecificEvents, K extends keyof EventMapOf<T>>(
+// Overload: targets with known events. Others have no valid `K`. Constraining `T` to the known targets instead would be
+// circular where the result types a member of the target, such as a class field.
+function addReversibleEventListener<T extends GenericInterface, K extends keyof EventMapOf<T>>(
 	target: T,
 	type: K,
 	listener: (this: DescribedTarget<T>, ev: EventMapOf<T>[K]) => unknown,
