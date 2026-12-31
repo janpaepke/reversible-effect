@@ -2,7 +2,7 @@
 
 <h3>Self-Cleanup for JavaScript Side-Effects</h3>
 
-**A zero dependency collection of typed utility functions returning a callback to reverse their effect.**
+**A zero dependency collection of typed utility functions returning a cleanup function to reverse their effect.**
 
 [<img alt="current version" src="https://img.shields.io/npm/v/reversible-effect" />](https://www.npmjs.com/package/reversible-effect)
 [<img alt="no dependencies" src="https://img.shields.io/badge/dependencies-0-brightgreen" />](https://www.npmjs.com/package/reversible-effect?activeTab=dependencies)
@@ -138,7 +138,7 @@ This package and the functions it provides aim to improve this:
 
 ### Basic Usage
 
-Every function in this package returns a callback, which serves as its cleanup.
+Every function in this package returns a cleanup function, which reverses its effect. Other libraries call this a disposer or an unsubscribe function.
 
 This allows you to do this:
 
@@ -163,7 +163,7 @@ remove();
 ### React's `useEffect`
 
 A common use case of these functions is within React's `useEffect` hook, which conveniently expects you to return a function to reverse the effect.  
-As every function returns its own cleanup, you can return the reversible function from the hook directly.
+As every function in this package returns its own cleanup function, you can return the result of the call from the hook directly.
 
 This example will add the event listener, whenever the component mounts and remove it, when it unmounts:
 
@@ -225,7 +225,7 @@ function addReversibleEventListener(
 Note that there is shared behaviour with `addEventListener`/`removeEventListener` when called with the same arguments:
 
 1. When adding the same listener multiple times, it will not be added more than once.
-2. A returned cleanup can cancel any listener that was added using the same arguments.
+2. A returned cleanup function can remove any listener that was added using the same arguments.
 
 See below examples for details:
 

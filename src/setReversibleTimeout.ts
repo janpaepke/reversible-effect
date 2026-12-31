@@ -3,7 +3,7 @@ import type { GlobalParameters } from './environment';
 /**
  * Creates a timeout and returns a function to cancel it.
  * Takes the same arguments as {@link setTimeout}.
- * @returns callback to cancel timeout
+ * @returns cleanup function, cancels the timeout
  * @see https://developer.mozilla.org/docs/Web/API/setTimeout
  */
 function setReversibleTimeout(...args: GlobalParameters<'setTimeout'>): () => void {

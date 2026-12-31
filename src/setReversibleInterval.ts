@@ -3,7 +3,7 @@ import type { GlobalParameters } from './environment';
 /**
  * Creates an interval and returns a function to stop it.
  * Takes the same arguments as {@link setInterval}.
- * @returns callback to stop interval
+ * @returns cleanup function, stops the interval
  * @see https://developer.mozilla.org/docs/Web/API/setInterval
  */
 function setReversibleInterval(...args: GlobalParameters<'setInterval'>): () => void {

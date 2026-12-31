@@ -107,7 +107,7 @@ type DistinctMembers<Target> = Target extends { isSecureContext: boolean } ? { i
  * @param type - event type
  * @param listener - event handler callback
  * @param options - addEventListener options
- * @returns callback to remove event listener
+ * @returns cleanup function, removes the event listener
  * @see https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener
  */
 
