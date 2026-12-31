@@ -2,7 +2,8 @@ name: Run Tests
 
 on:
   push:
-    branches: [main]
+    # Dependabot's branches are covered by their pull requests.
+    branches-ignore: ['dependabot/**']
     tags:
       - '*'
   pull_request:
@@ -12,10 +13,10 @@ on:
 permissions:
   contents: read
 
-# Cancel superseded runs on PRs, but never interrupt a main/tag run mid-publish.
+# Cancel superseded runs, but let main finish and never interrupt a tag mid-publish.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   setup:
@@ -23,10 +24,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: 'npm'
       - name: Install Dependencies
         run: npm ci
@@ -41,10 +42,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: 'npm'
       - name: Install Dependencies
         run: npm ci
@@ -63,9 +64,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # jsdom's undici requires Node >=22.19. Older runtimes are covered
-        # by the runtime-test job against the built bundle.
-        node-version: [22, 24, 26]
+        # Versions shipping npm 11: npm 10 can reject the lockfiles it writes. Older
+        # runtimes are covered by the runtime-test job against the built bundle.
+        node-version: [24, 26]
     steps:
       - uses: actions/checkout@v7
       - name: Use Node.js ${{ matrix.node-version }}
@@ -93,15 +94,55 @@ jobs:
       - name: Check tree-shakeability
         run: npx agadoo
 
-  runtime-test:
-    name: Runtime Test (legacy Node)
+  consumer-types:
+    name: Consumer Types (TypeScript ${{ matrix.typescript-version }})
     needs: build
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # Runtimes the library supports but the vitest toolchain can't run on.
+        # Versions consumers may still use, which can reject types the installed one accepts.
+        typescript-version: ['5.9', '6.0']
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use Node.js 26
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: 'npm'
+      - name: Install Dependencies
+        run: npm ci
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Check Types
+        env:
+          TS_VERSION: ${{ matrix.typescript-version }}
+        # Calls tsc directly, as npm scripts would run the installed version instead. The grep makes sure of it.
+        run: |
+          npx --yes --package "typescript@$TS_VERSION" -c '
+            set -e
+            tsc --version | grep -F "Version $TS_VERSION."
+            for environment in test/environments/*; do
+              project="$environment/tsconfig.compat.json"
+              [ -f "$project" ] || project="$environment/tsconfig.json"
+              echo "$project"
+              tsc -p "$project"
+              # common among consumers, and can surface other errors
+              tsc -p "$project" --skipLibCheck
+            done
+          '
+
+  runtime-test:
+    name: Runtime Test (older Node)
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Runtimes the library supports but the full tests aren't run on.
         # Loads the built package via require and import to prove it still works.
-        node-version: [16, 18, 20]
+        node-version: [16, 18, 20, 22]
     steps:
       - uses: actions/checkout@v7
       - name: Use Node.js ${{ matrix.node-version }}
@@ -119,17 +160,17 @@ jobs:
   publish-npm:
     name: Publish to NPM
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [test, runtime-test]
+    needs: [test, consumer-types, runtime-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the GitHub release
       id-token: write # OIDC trusted publishing to npm (no token)
     steps:
       - uses: actions/checkout@v7
-      - name: Use Node.js 24
+      - name: Use Node.js 26
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           registry-url: 'https://registry.npmjs.org/'
       - name: Download build artifact
         uses: actions/download-artifact@v8

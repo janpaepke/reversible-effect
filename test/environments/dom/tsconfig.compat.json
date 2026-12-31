@@ -1,0 +1,5 @@
+// Leaves out the files that only compile with the installed TypeScript version, but not with older ones.
+{
+	"extends": "./tsconfig.json",
+	"files": ["consumer.ts", "globals.ts"]
+}
