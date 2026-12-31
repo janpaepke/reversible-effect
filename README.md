@@ -122,17 +122,17 @@ Functions like `setTimeout` or `addEventListener` come with an accompanying func
 
 To be able to use them, you need to keep track of which effect you're trying to reverse, so you can call the appropriate function. To make matters worse, these functions require different parameters.
 
-You also need to keep track of all references to identify what it is you want to cancel (a `timeoutId` for `clearTimeOut` or the `eventName` as well as the `callback` for `removeEventListener`).
+You also need to keep track of all references to identify what it is you want to cancel (a `timeoutId` for `clearTimeout` or the `eventName` as well as the `callback` for `removeEventListener`).
 
 This package and the functions it provides aim to improve this:
 
 - **Unify the interface**:  
-  Doesn't matter what type of effect – just call function to reverse it.
+  Doesn't matter what type of effect – just call a function to reverse it.
 - **Simplify the implementation**:  
   No need to keep track of timeout IDs or callback references.
 - **Provide type security**:  
-  When using typescript the respective function parameters should mirror the behaviour of their originals.  
-  The types adapt to the consuming project's environment (browser, Node, or neither) – no DOM lib required.
+  When using TypeScript, the respective function parameters mirror the behaviour of their originals.  
+  The types adapt to the consuming project's environment (browser, Node, or neither) – no DOM lib required. TypeScript 4.5 or newer is supported.
 
 ## Documentation
 
@@ -149,7 +149,7 @@ const cancelInterval = setReversibleInterval(() => console.log('called'), 1000);
 cancelInterval();
 ```
 
-Note that you don't have to keep track of a `timeoutID`, you can pass around a reference to the cleanup function to wherever you need it.  
+Note that you don't have to keep track of an interval ID, you can pass around a reference to the cleanup function to wherever you need it.  
 You can then call it without needing to know that it is an interval you're cancelling.  
 It would work just the same for an event:
 
@@ -162,7 +162,7 @@ remove();
 
 ### React's `useEffect`
 
-A common use case of these functions is within a react's `useEffect` hook, which conveniently expects you to return function to reverse the effect.  
+A common use case of these functions is within React's `useEffect` hook, which conveniently expects you to return a function to reverse the effect.  
 As every function returns its own cleanup, you can return the reversible function from the hook directly.
 
 This example will add the event listener, whenever the component mounts and remove it, when it unmounts:
@@ -199,8 +199,8 @@ useEffect(() => {
 
 Reversible version of `object.addEventListener`. [→ docs for original](https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener)
 
-This function has two overloads, which switch based on the provided `target`. If `target` is an object we know the supported event types for, typescript will both limit `type` to supported types and provide the correct event type to the `callback`.  
-Known are all event targets of TypeScript's DOM and web worker declarations, including their subclasses, your own custom elements and `globalThis`.
+If `target` is an object we know the events of, TypeScript will provide the event matching the `type` to the `listener`.  
+Known are all event targets of TypeScript's DOM and web worker declarations, including their subclasses, your own custom elements and `globalThis`. This also works where the type of the target is still generic, such as `<T extends HTMLElement>(element: T) => …` or `this` in a custom element.
 
 ```ts
 function addReversibleEventListener(
@@ -211,9 +211,7 @@ function addReversibleEventListener(
 ): () => void;
 ```
 
-The event type is resolved from the `target` you pass in, so a target whose type is still generic at the call site – like `<T extends HTMLElement>(element: T) => …` – falls back to the generic version below. Typescript cannot resolve the conditional types involved while `T` is unknown.
-
-If we can't determine the event type, it will fall back to a generic version:
+For all other targets and events, such as custom events, the `listener` receives a generic `Event`:
 
 ```ts
 function addReversibleEventListener(
@@ -242,7 +240,7 @@ cancel1();
 // ⬆ Even though it has been used before this will remove the listener. It is functionally equivalent to `cancel2` and `cancel3`.
 ```
 
-If you specifically want to add a listener multiple times or make sure a cleanup function only concerns the listener it created, the solution is the same as with the originals – make the callback is referentially unique:
+If you specifically want to add a listener multiple times or make sure a cleanup function only concerns the listener it created, the solution is the same as with the originals – make the callback referentially unique:
 
 ```ts
 const cancel1 = addReversibleEventListener(window, 'click', e => callback(e));
@@ -305,7 +303,7 @@ Improvements or additions are most welcome!
 
 This package uses `npm` as its package manager.
 
-Fork / Clone the repo, run `npm install`, then `npm start` to build in watch mode.
+Fork / Clone the repo, run `npm install`, then `npm run dev` to build in watch mode.
 
 Run `npm run test:watch` to run the tests, don't forget to add new tests, if you add functionality.
 The tests run in Chromium. Download it with `npx playwright install --only-shell chromium` before the first run and after updates of Playwright. On Linux, add `--with-deps` if system libraries are missing.
