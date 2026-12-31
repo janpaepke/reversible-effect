@@ -25,7 +25,30 @@ interface GenericInterface {
 	removeEventListener(type: string, listener: Listener, options?: RemoveListenerOptions): void;
 }
 
-type TargetsWithSpecificEvents = EventMapMap[0];
+type FirstExistingInstance<Names> = Names extends [infer Name, ...infer Rest]
+	? [GlobalInstance<Name & string>] extends [never]
+		? FirstExistingInstance<Rest>
+		: GlobalInstance<Name & string>
+	: unknown;
+
+/** Class describing the global scope. The web worker lib declares all worker scopes, but `globalThis` as a dedicated one. */
+type GlobalScope = FirstExistingInstance<
+	['Window', 'DedicatedWorkerGlobalScope', 'ServiceWorkerGlobalScope', 'SharedWorkerGlobalScope']
+>;
+
+/*
+ * The global scope is recognised by its reference to itself. Comparing targets with all of `typeof globalThis` would
+ * make TypeScript resolve every global variable, which is circular for those typed by a call to this function.
+ */
+type GlobalTarget = GenericInterface & { globalThis: typeof globalThis };
+
+/**
+ * The class describing the global scope if `T` is `typeof globalThis`, which is not assignable to that class itself.
+ * Every other target stays as it is, including more specific types of the global scope, such as that of `window`.
+ */
+type DescribedTarget<T> = T extends GlobalTarget ? (typeof globalThis extends T ? GlobalScope : T) : T;
+
+type TargetsWithSpecificEvents = EventMapMap[0] | GlobalTarget;
 
 type UnionToIntersection<U> = (U extends unknown ? (union: U) => void : never) extends (intersection: infer I) => void
 	? I
@@ -43,7 +66,7 @@ type MatchingEventMaps<T> = EventMapMap extends infer Pair
 			: never
 		: never
 	: never;
-export type EventMapOf<T> = UnionToIntersection<MatchingEventMaps<T>>;
+export type EventMapOf<T> = UnionToIntersection<MatchingEventMaps<DescribedTarget<T>>>;
 
 /**
  * Adds an event listener and returns a function to remove it.
@@ -59,7 +82,7 @@ export type EventMapOf<T> = UnionToIntersection<MatchingEventMaps<T>>;
 function addReversibleEventListener<T extends TargetsWithSpecificEvents, K extends keyof EventMapOf<T>>(
 	target: T,
 	type: K,
-	listener: (this: T, ev: EventMapOf<T>[K]) => unknown,
+	listener: (this: DescribedTarget<T>, ev: EventMapOf<T>[K]) => unknown,
 	options?: AddListenerOptions
 ): () => void;
 

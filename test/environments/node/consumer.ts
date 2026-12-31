@@ -24,6 +24,9 @@ export const removeListener: () => void = addReversibleEventListener(
 	{ once: true }
 );
 
+// @ts-expect-error Node's global scope is not an event target
+addReversibleEventListener(globalThis, 'custom', () => void null);
+
 // @ts-expect-error a plain object is not an event target
 addReversibleEventListener({}, 'custom', () => void null);
 

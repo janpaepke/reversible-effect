@@ -48,6 +48,8 @@ describe('addReversibleEventListener', () => {
 		// Window
 		addReversibleEventListener(window, 'click', e => expectTypeOf(e).toEqualTypeOf<PointerEvent>());
 		addReversibleEventListener(window, 'abort', e => expectTypeOf(e).toEqualTypeOf<UIEvent>());
+		// globalThis
+		addReversibleEventListener(globalThis, 'keydown', e => expectTypeOf(e).toEqualTypeOf<KeyboardEvent>());
 		// WebSocket, MediaQueryList
 		addReversibleEventListener(new WebSocket(''), 'message', e => expectTypeOf(e).toEqualTypeOf<MessageEvent>());
 		addReversibleEventListener(matchMedia(''), 'change', e => expectTypeOf(e).toEqualTypeOf<MediaQueryListEvent>());
