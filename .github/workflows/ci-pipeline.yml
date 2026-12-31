@@ -4,12 +4,12 @@ on:
   push:
     # Dependabot's branches are covered by their pull requests.
     branches-ignore: ['dependabot/**']
-    tags:
-      - '*'
+    # Publishes to npm.
+    tags: ['v*']
   pull_request:
     branches: [main]
 
-# Least-privilege by default; only merge-dependabot and publish-npm opt up to write.
+# Least-privilege by default; jobs that need more opt in themselves.
 permissions:
   contents: read
 
@@ -187,7 +187,7 @@ jobs:
     needs: [test, consumer-types, runtime-test]
     runs-on: ubuntu-latest
     permissions:
-      contents: write # create the GitHub release
+      contents: read
       id-token: write # OIDC trusted publishing to npm (no token)
     steps:
       - uses: actions/checkout@v7
@@ -205,7 +205,17 @@ jobs:
         # Auth is via OIDC (id-token) — no NODE_AUTH_TOKEN. npm also attaches
         # a provenance statement automatically under trusted publishing.
         run: npm publish
-      - name: Github Release
-        uses: softprops/action-gh-release@v3
-        with:
-          generate_release_notes: true
+
+  github-release:
+    name: Create GitHub Release
+    needs: publish-npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create Release
+        run: gh release create "$TAG" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
