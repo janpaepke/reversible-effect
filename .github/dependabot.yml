@@ -5,10 +5,34 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Updates outside of a group get their own pull request, so there can be several waiting for review.
+    open-pull-requests-limit: 10
+    # Groups starting with `auto-merge` are merged without review once CI passes, see merge-dependabot in ci-pipeline.yml.
     groups:
-      dependencies:
+      auto-merge:
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          # build the published files and are more likely to need changes on our side
+          - tsdown
+          - typescript
+          # below
+          - oxfmt
+      # separate, so that a version that formats differently doesn't hold up the others
+      auto-merge-oxfmt:
         patterns:
-          - '*'
+          - oxfmt
+        update-types:
+          - minor
+          - patch
+      # these require each other's exact version
+      vitest-major:
+        patterns:
+          - vitest
+          - '@vitest/*'
+        update-types:
+          - major
   - package-ecosystem: github-actions
     directory: /
     schedule:

@@ -9,7 +9,7 @@ on:
   pull_request:
     branches: [main]
 
-# Least-privilege by default; only publish-npm opts up to write.
+# Least-privilege by default; only merge-dependabot and publish-npm opt up to write.
 permissions:
   contents: read
 
@@ -158,6 +158,28 @@ jobs:
           path: dist
       - name: Run Runtime Test
         run: npm run test:runtime
+
+  merge-dependabot:
+    name: Merge Dependabot PR
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    needs: [test, consumer-types, runtime-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Read Update Details
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+      - name: Merge
+        # dependabot.yml defines which updates belong to these groups.
+        if: startsWith(steps.metadata.outputs.dependency-group, 'auto-merge')
+        # Only merges the commit that was tested.
+        run: gh pr merge --rebase --match-head-commit "$TESTED_COMMIT" "$PR_URL"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          TESTED_COMMIT: ${{ github.event.pull_request.head.sha }}
 
   publish-npm:
     name: Publish to NPM
