@@ -40,16 +40,66 @@ addReversibleEventListener(globalThis, 'resize', function (this: Window, event) 
 	void [this.innerWidth, view];
 });
 
-// `window` is typed as the global scope as well, so its listeners can access globals through `this`
+// `this` is typed as it is natively, which excludes global variables
 addReversibleEventListener(window, 'resize', function () {
-	void [this.innerWidth, this.CustomEvent];
+	void this.innerWidth;
+	// @ts-expect-error `CustomEvent` is a global variable, not a member of `Window`
+	void this.CustomEvent;
 });
 
 // a listener can remove itself natively
+addReversibleEventListener(window, 'keydown', function onKeydown(event) {
+	window.removeEventListener('keydown', onKeydown);
+	void event.key;
+});
 addReversibleEventListener(globalThis, 'keydown', function onKeydown(event) {
 	globalThis.removeEventListener('keydown', onKeydown);
 	void event.key;
 });
+
+// custom window types behave like `window`
+declare const customWindow: Omit<typeof window, 'name'> & { name: 'custom' };
+addReversibleEventListener(customWindow, 'keydown', function onKeydown(event) {
+	customWindow.removeEventListener('keydown', onKeydown);
+	void [this.innerWidth, event.key];
+});
+
+interface EmulatedWindow extends Omit<Window, 'self' | 'window'> {
+	globalThis: EmulatedWindow;
+	self: EmulatedWindow;
+	window: EmulatedWindow;
+}
+declare const emulatedWindow: EmulatedWindow;
+addReversibleEventListener(emulatedWindow, 'keydown', function (event) {
+	void [this.innerWidth, event.key];
+});
+
+// interfaces extending `Window` can type their listeners themselves
+interface AppWindow extends Window {
+	app: string;
+	addEventListener<K extends keyof WindowEventMap>(
+		type: K,
+		listener: (this: AppWindow, event: WindowEventMap[K]) => unknown,
+		options?: boolean | AddEventListenerOptions
+	): void;
+	addEventListener(
+		type: string,
+		listener: EventListenerOrEventListenerObject,
+		options?: boolean | AddEventListenerOptions
+	): void;
+}
+declare const appWindow: AppWindow;
+addReversibleEventListener(appWindow, 'keydown', function (event) {
+	void [this.app, event.key];
+});
+
+// a reference to the global scope does not turn other targets into one
+declare const socket: WebSocket & { globalThis: typeof globalThis };
+addReversibleEventListener(socket, 'close', function (event) {
+	void [this.url, event.code];
+});
+declare const eventBus: EventTarget & { globalThis: typeof globalThis };
+addReversibleEventListener(eventBus, 'storage', event => void (event as CustomEvent<number>).detail);
 
 // a union with the global scope keeps the events, too
 const windowOrGlobal = globalThis as Window | typeof globalThis;

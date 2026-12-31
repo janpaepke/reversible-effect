@@ -22,4 +22,34 @@ addReversibleEventListener(globalThis, 'message', function (event) {
 	this.postMessage(event.data);
 });
 
+// a listener can remove itself natively
+addReversibleEventListener(self, 'error', function onError(event) {
+	self.removeEventListener('error', onError);
+	void event.message;
+});
+
+// other worker scopes keep their own events and members
+declare const serviceWorker: ServiceWorkerGlobalScope & typeof globalThis;
+addReversibleEventListener(serviceWorker, 'fetch', function onFetch(event) {
+	serviceWorker.removeEventListener('fetch', onFetch);
+	void [this.clients, event.request];
+	// @ts-expect-error only a dedicated worker can post messages to its creator
+	void this.postMessage;
+});
+
+declare const sharedWorker: SharedWorkerGlobalScope & typeof globalThis;
+addReversibleEventListener(sharedWorker, 'connect', function onConnect(event) {
+	sharedWorker.removeEventListener('connect', onConnect);
+	void [this.onconnect, event.ports];
+	// @ts-expect-error only a dedicated worker can post messages to its creator
+	void this.postMessage;
+});
+
+// so does the scope all workers have in common
+declare const anyWorker: WorkerGlobalScope;
+addReversibleEventListener(anyWorker, 'error', function onError(event) {
+	anyWorker.removeEventListener('error', onError);
+	void [this.location, event.message];
+});
+
 export const cancelTimeout: () => void = setReversibleTimeout(() => void null, 10);

@@ -37,16 +37,26 @@ type GlobalScope = FirstExistingInstance<
 >;
 
 /*
- * The global scope is recognised by its reference to itself. Comparing targets with all of `typeof globalThis` would
- * make TypeScript resolve every global variable, which is circular for those typed by a call to this function.
+ * Global scopes are recognised by members that other targets lack. Comparing targets with all of `typeof globalThis`
+ * would make TypeScript resolve every global variable, which is circular for those typed by a call to this function.
  */
-type GlobalTarget = GenericInterface & { globalThis: typeof globalThis };
+type GlobalTarget = GenericInterface & { globalThis: unknown; isSecureContext: boolean };
+
+/** The first worker scope `T` is assignable to, or else the class describing `globalThis`. */
+type ScopeOf<
+	T,
+	Names = ['ServiceWorkerGlobalScope', 'SharedWorkerGlobalScope', 'DedicatedWorkerGlobalScope'],
+> = Names extends [infer Name, ...infer Rest]
+	? T extends GlobalInstance<Name & string>
+		? GlobalInstance<Name & string>
+		: ScopeOf<T, Rest>
+	: GlobalScope;
 
 /**
- * The class describing the global scope if `T` is `typeof globalThis`, which is not assignable to that class itself.
- * Every other target stays as it is, including more specific types of the global scope, such as that of `window`.
+ * The class describing `T` if it is a global scope, such as `globalThis` or `window`, whose own types include all global
+ * variables. Native listeners only get the members of the class as `this`. Every other target stays as it is.
  */
-type DescribedTarget<T> = T extends GlobalTarget ? (typeof globalThis extends T ? GlobalScope : T) : T;
+type DescribedTarget<T> = T extends GlobalTarget ? ScopeOf<T> : T;
 
 type TargetsWithSpecificEvents = EventMapMap[0] | GlobalTarget;
 

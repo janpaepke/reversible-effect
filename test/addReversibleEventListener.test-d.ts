@@ -62,6 +62,18 @@ describe('addReversibleEventListener', () => {
 		);
 	});
 
+	test('types `this` as natively', () => {
+		addReversibleEventListener(window, 'click', function () {
+			expectTypeOf(this).toEqualTypeOf<Window>();
+		});
+		addReversibleEventListener(globalThis, 'click', function () {
+			expectTypeOf(this).toEqualTypeOf<Window>();
+		});
+		addReversibleEventListener(document, 'click', function () {
+			expectTypeOf(this).toEqualTypeOf<Document>();
+		});
+	});
+
 	test('types augmented event maps', () => {
 		addReversibleEventListener(window, 'test:augmented', e => expectTypeOf(e).toEqualTypeOf<CustomEvent<number>>());
 	});
