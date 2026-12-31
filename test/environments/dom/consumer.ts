@@ -135,6 +135,72 @@ addReversibleEventListener(new CustomElement(), 'focus', event => {
 	void related;
 });
 
+// events are also typed where the target's type depends on a type parameter, such as `this` in a class
+export class ClickCounter extends HTMLElement {
+	clicks = 0;
+	stopCounting = addReversibleEventListener(this, 'click', () => void this.clicks++);
+	stopAfterFirst = addReversibleEventListener(this, 'click', () => this.stopAfterFirst());
+
+	connectedCallback() {
+		addReversibleEventListener(this, 'click', this.onClick);
+		addReversibleEventListener(this, 'click', event => void event.button);
+		addReversibleEventListener(this, 'counted', (event: Event) => void event.type);
+		// @ts-expect-error a click listener receives a MouseEvent
+		addReversibleEventListener(this, 'click', (event: KeyboardEvent) => void event);
+	}
+
+	onClick(event: MouseEvent) {
+		void event;
+	}
+}
+
+export function trackKeys<T extends HTMLElement>(element: T) {
+	return addReversibleEventListener(element, 'keydown', function onKeydown(event) {
+		element.removeEventListener('keydown', onKeydown);
+		void [this.innerText, event.key];
+	});
+}
+
+export function trackWindowKeys<T extends typeof window>(target: T) {
+	return addReversibleEventListener(target, 'keydown', event => void event.key);
+}
+
+export function trackCustomEvents<T extends EventTarget>(target: T) {
+	return addReversibleEventListener(target, 'keydown', event => {
+		// @ts-expect-error an event target in general has no known events
+		void event.key;
+	});
+}
+
+// a union of targets does not pass for one of its members
+declare const elementOrWindow: HTMLElement | Window;
+addReversibleEventListener(elementOrWindow, 'keydown', event => {
+	// @ts-expect-error natively, only the events of single targets are known
+	void event.key;
+});
+declare const socketOrSource: WebSocket | EventSource;
+addReversibleEventListener(socketOrSource, 'close', event => {
+	// @ts-expect-error an event source has no such event
+	void event.code;
+});
+
+// a listener can call the cleanup it belongs to
+export const stopListening = addReversibleEventListener(document, 'click', () => stopListening());
+
+// errors are reported for the wrong argument, not for the whole call
+addReversibleEventListener(
+	window,
+	'keydown',
+	// @ts-expect-error a keydown listener receives a KeyboardEvent
+	(event: MouseEvent) => void event
+);
+addReversibleEventListener(
+	globalThis,
+	'keydown',
+	// @ts-expect-error a keydown listener receives a KeyboardEvent
+	(event: MouseEvent) => void event
+);
+
 // unknown events fall back to a generic event
 addReversibleEventListener(document.body, 'unknown-event', event => {
 	const generic: Event = event;

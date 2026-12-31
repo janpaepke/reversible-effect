@@ -52,4 +52,11 @@ addReversibleEventListener(anyWorker, 'error', function onError(event) {
 	void [this.location, event.message];
 });
 
+// events are also typed where the target's type depends on a type parameter
+export function trackMessages<T extends DedicatedWorkerGlobalScope>(scope: T) {
+	return addReversibleEventListener(scope, 'message', function (event) {
+		this.postMessage(event.data);
+	});
+}
+
 export const cancelTimeout: () => void = setReversibleTimeout(() => void null, 10);

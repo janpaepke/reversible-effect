@@ -76,6 +76,31 @@ type MatchingEventMaps<T> = EventMapMap extends infer Pair
 	: never;
 export type EventMapOf<T> = UnionToIntersection<MatchingEventMaps<DescribedTarget<T>>>;
 
+type IsIdentical<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+
+type GlobalMethod = typeof globalThis extends { addEventListener: infer Method } ? Method : unknown;
+
+/**
+ * The known target declaring `Method` as its `addEventListener`, or `unknown`. The method can also be combined with the
+ * global function, as is the case for `window`. Targets with identical members all match. They are intersected, because
+ * with a union, TypeScript before version 7 can take half a minute for a listener passed through a generic helper.
+ */
+type DeclaringTarget<Method> = UnionToIntersection<
+	EventMapMap[0] extends infer Target
+		? Target extends { addEventListener: infer TargetMethod }
+			? true extends IsIdentical<Method, TargetMethod> | IsIdentical<Method, TargetMethod & GlobalMethod>
+				? Target
+				: never
+			: never
+		: never
+>;
+
+/**
+ * Members to tell `Target` from others, as a union of targets could otherwise pass for one of them. Global scopes only
+ * need one member. Comparing all of them would be circular for global variables typed by a call to this function.
+ */
+type DistinctMembers<Target> = Target extends { isSecureContext: boolean } ? { isSecureContext: boolean } : Target;
+
 /**
  * Adds an event listener and returns a function to remove it.
  * @param target - object the listener should be attached to
@@ -91,7 +116,17 @@ export type EventMapOf<T> = UnionToIntersection<MatchingEventMaps<DescribedTarge
 function addReversibleEventListener<T extends GenericInterface, K extends keyof EventMapOf<T>>(
 	target: T,
 	type: K,
-	listener: (this: DescribedTarget<T>, ev: EventMapOf<T>[K]) => unknown,
+	// oxlint-disable-next-line typescript/no-explicit-any -- as natively, `unknown` is circular for `() => cleanup()`
+	listener: (this: DescribedTarget<T>, ev: EventMapOf<T>[K]) => any,
+	options?: AddListenerOptions
+): () => void;
+
+// Overload: targets whose type is only known by its constraint, such as `this` in a class
+function addReversibleEventListener<Method, K extends keyof EventMapOf<DeclaringTarget<Method>>>(
+	target: GenericInterface & { addEventListener: Method } & DistinctMembers<DeclaringTarget<Method>>,
+	type: K,
+	// oxlint-disable-next-line typescript/no-explicit-any -- as natively, `unknown` is circular for `() => cleanup()`
+	listener: (this: DeclaringTarget<Method>, ev: EventMapOf<DeclaringTarget<Method>>[K]) => any,
 	options?: AddListenerOptions
 ): () => void;
 
