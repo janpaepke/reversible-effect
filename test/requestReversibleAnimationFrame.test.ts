@@ -1,40 +1,23 @@
-import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { requestReversibleAnimationFrame } from '../src';
 
-beforeAll(() => {
-	vi.useFakeTimers();
-});
-afterAll(() => {
-	vi.useRealTimers();
-});
-afterEach(() => {
-	vi.resetAllMocks();
-});
+/** Resolves once the browser has run every animation frame callback requested before. */
+const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 
 describe('requestReversibleAnimationFrame', () => {
-	test('triggers', () => {
+	test('triggers', async () => {
 		const callback = vi.fn();
-		vi.spyOn(window, 'requestAnimationFrame');
 		requestReversibleAnimationFrame(callback);
-		expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
-		expect(requestAnimationFrame).toHaveBeenLastCalledWith(callback);
 		expect(callback).not.toHaveBeenCalled();
-		vi.runOnlyPendingTimers();
-		expect(callback).toHaveBeenCalled();
-		vi.runOnlyPendingTimers();
-		vi.runOnlyPendingTimers();
-		vi.runOnlyPendingTimers();
-		expect(callback).toHaveBeenCalledTimes(1); // runs only once
+		await nextFrame();
+		await nextFrame(); // runs only once
+		expect(callback).toHaveBeenCalledExactlyOnceWith(expect.any(Number));
 	});
-	test('cancels', () => {
+	test('cancels', async () => {
 		const callback = vi.fn();
-		vi.spyOn(window, 'cancelAnimationFrame');
 		const cancel = requestReversibleAnimationFrame(callback);
-		expect(callback).not.toHaveBeenCalled();
-		expect(cancelAnimationFrame).not.toHaveBeenCalled();
 		cancel();
-		expect(cancelAnimationFrame).toHaveBeenCalledTimes(1);
-		vi.runOnlyPendingTimers();
+		await nextFrame();
 		expect(callback).not.toHaveBeenCalled();
 	});
 	test('cancel is idempotent', () => {

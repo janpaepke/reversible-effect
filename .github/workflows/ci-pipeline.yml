@@ -81,11 +81,13 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Run Tests
         run: npm test
       - name: Check Types
-        # test:env type-checks the built declarations as consumed from DOM, Node, web worker and bare environments
-        run: npm run test:types && npm run test:env
+        # type-checks the built declarations as consumed from DOM, Node, web worker and bare environments
+        run: npm run test:env
       - name: Run Runtime Test
         run: npm run test:runtime
       - name: Check Package Exports

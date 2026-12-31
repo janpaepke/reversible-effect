@@ -308,6 +308,7 @@ This package uses `npm` as its package manager.
 Fork / Clone the repo, run `npm install`, then `npm start` to build in watch mode.
 
 Run `npm run test:watch` to run the tests, don't forget to add new tests, if you add functionality.
+The tests run in Chromium. Download it with `npx playwright install --only-shell chromium` before the first run and after updates of Playwright. On Linux, add `--with-deps` if system libraries are missing.
 
 The known event targets are generated from TypeScript's own declarations. After upgrading TypeScript, run `npm run generate:event-maps` – `npm test` fails while they are outdated.
 

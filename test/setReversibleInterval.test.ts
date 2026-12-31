@@ -1,17 +1,17 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { setReversibleInterval } from '../src';
 
-beforeAll(() => {
-	vi.useFakeTimers();
-});
-afterAll(() => {
-	vi.useRealTimers();
-});
-afterEach(() => {
-	vi.resetAllMocks();
-});
-
 describe('setReversibleInterval', () => {
+	beforeAll(() => {
+		vi.useFakeTimers();
+	});
+	afterAll(() => {
+		vi.useRealTimers();
+	});
+	afterEach(() => {
+		vi.resetAllMocks();
+	});
+
 	test('triggers', () => {
 		const callback = vi.fn();
 		vi.spyOn(globalThis, 'setInterval');
@@ -50,4 +50,17 @@ describe('setReversibleInterval', () => {
 		cancel();
 		cancel(); // second call should not throw
 	});
+});
+
+// fake timers accept calls that browsers reject
+test('setReversibleInterval works with native timers', async () => {
+	const cancelled = vi.fn();
+	setReversibleInterval(cancelled, 0)();
+	await new Promise<void>(resolve => {
+		const cancel = setReversibleInterval(() => {
+			cancel();
+			resolve();
+		}, 0);
+	});
+	expect(cancelled).not.toHaveBeenCalled();
 });

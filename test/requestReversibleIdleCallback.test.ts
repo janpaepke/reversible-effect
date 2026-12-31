@@ -1,52 +1,33 @@
-import { describe, test, expect, beforeAll, afterEach, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { requestReversibleIdleCallback } from '../src';
 
-// jsdom doesn't support requestIdleCallback, so we mock it
-let idleHandle = 0;
-let idleCallback: IdleRequestCallback | null = null;
-
-beforeAll(() => {
-	window.requestIdleCallback = vi.fn((cb: IdleRequestCallback) => {
-		idleCallback = cb;
-		return ++idleHandle;
-	});
-	window.cancelIdleCallback = vi.fn(() => {
-		idleCallback = null;
-	});
-});
 afterEach(() => {
-	vi.resetAllMocks();
-	idleCallback = null;
+	vi.restoreAllMocks();
 });
 
-const fakeDeadline: IdleDeadline = {
-	didTimeout: false,
-	timeRemaining: () => 50,
-};
+/** Resolves once the browser has run every idle callback requested before. */
+const idle = () => new Promise<void>(resolve => requestIdleCallback(() => resolve()));
 
 describe('requestReversibleIdleCallback', () => {
-	test('triggers', () => {
+	test('triggers', async () => {
 		const callback = vi.fn();
 		requestReversibleIdleCallback(callback);
-		expect(requestIdleCallback).toHaveBeenCalledTimes(1);
-		expect(requestIdleCallback).toHaveBeenLastCalledWith(callback);
 		expect(callback).not.toHaveBeenCalled();
-		idleCallback?.(fakeDeadline);
+		await idle();
 		expect(callback).toHaveBeenCalledTimes(1);
+		expect(callback).toHaveBeenCalledWith(expect.any(IdleDeadline));
 	});
 	test('passes options', () => {
 		const callback = vi.fn();
+		const request = vi.spyOn(window, 'requestIdleCallback');
 		requestReversibleIdleCallback(callback, { timeout: 1000 });
-		expect(requestIdleCallback).toHaveBeenCalledWith(callback, { timeout: 1000 });
+		expect(request).toHaveBeenCalledWith(callback, { timeout: 1000 });
 	});
-	test('cancels', () => {
+	test('cancels', async () => {
 		const callback = vi.fn();
 		const cancel = requestReversibleIdleCallback(callback);
-		expect(callback).not.toHaveBeenCalled();
-		expect(cancelIdleCallback).not.toHaveBeenCalled();
 		cancel();
-		expect(cancelIdleCallback).toHaveBeenCalledTimes(1);
-		idleCallback?.(fakeDeadline);
+		await idle();
 		expect(callback).not.toHaveBeenCalled();
 	});
 	test('cancel is idempotent', () => {
