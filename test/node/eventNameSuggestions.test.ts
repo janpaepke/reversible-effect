@@ -1,14 +1,17 @@
 import { fileURLToPath } from 'node:url';
-import { describe, expect, test } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 import { API } from 'typescript/sync';
 
 const file = fileURLToPath(new URL('eventNameSuggestions.virtual.ts', import.meta.url));
 
+// snapshots stay open until the end, so that each one can reuse what TypeScript has already loaded
+const api = new API();
+afterAll(() => api.close());
+
 /** The names an editor suggests while the cursor is at `|`. */
 function getSuggestions(code: string): string[] {
 	const source = `import { addReversibleEventListener } from '../../src';\n${code}`;
-	using api = new API();
-	using snapshot = api.createSnapshot({
+	const snapshot = api.createSnapshot({
 		openFiles: [file],
 		fileSystem: { kind: 'layer', files: { [file]: source.replace('|', '') } },
 	});
