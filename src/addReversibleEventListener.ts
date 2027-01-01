@@ -102,6 +102,16 @@ type DeclaringTarget<Method> = UnionToIntersection<
 type DistinctMembers<Target> = Target extends { isSecureContext: boolean } ? { isSecureContext: boolean } : Target;
 
 /**
+ * A native `addEventListener`. The first of its two overloads declares the `Names` of the typed events. TypeScript can
+ * infer them, but no method is assignable because of the additional member.
+ */
+interface NativeMethod<Names> {
+	(type: Names, ...args: never[]): unknown;
+	(...args: never[]): unknown;
+	notAssignable: never;
+}
+
+/**
  * Adds an event listener and returns a function to remove it.
  * @param target - object the listener should be attached to
  * @param type - event type
@@ -111,10 +121,33 @@ type DistinctMembers<Target> = Target extends { isSecureContext: boolean } ? { i
  * @see https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener
  */
 
+// Overload: only for editors, which take the event names they suggest from the first overload while the listener is still
+// missing. The next one can't provide them for generic targets. No call matches this overload, as no target does. Its
+// additional parameter also keeps editors from showing it for calls that have a listener.
+function addReversibleEventListener<Names extends string>(
+	target: GenericInterface & { addEventListener: NativeMethod<Names> },
+	type: string extends Names ? never : Names,
+	listener: Listener,
+	options: AddListenerOptions,
+	neverMatches: never
+): () => void;
+
 // Overload: targets with known events. Others have no valid `K`. Constraining `T` to the known targets instead would be
 // circular where the result types a member of the target, such as a class field.
+// The condition only holds once `T` is known. Otherwise, this overload would hide the event names editors suggest for
+// generic targets in complete calls, which come from the next one.
+// Up to TypeScript 6, editors only show the description of the overload they display, so it is repeated here.
+/**
+ * Adds an event listener and returns a function to remove it.
+ * @param target - object the listener should be attached to
+ * @param type - event type
+ * @param listener - event handler callback
+ * @param options - addEventListener options
+ * @returns cleanup function, removes the event listener
+ * @see https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener
+ */
 function addReversibleEventListener<T extends GenericInterface, K extends keyof EventMapOf<T>>(
-	target: T,
+	target: T & ([T] extends [object] ? unknown : never),
 	type: K,
 	// oxlint-disable-next-line typescript/no-explicit-any -- as natively, `unknown` is circular for `() => cleanup()`
 	listener: (this: DescribedTarget<T>, ev: EventMapOf<T>[K]) => any,

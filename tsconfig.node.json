@@ -9,6 +9,6 @@
 		"allowJs": true,
 		"types": ["node"]
 	},
-	"include": ["*.config.mts", "package.json", "scripts", "test/eventMaps.test.ts"],
+	"include": ["*.config.mts", "package.json", "scripts", "test/eventMaps.test.ts", "test/eventNameSuggestions.test.ts"],
 	"exclude": []
 }

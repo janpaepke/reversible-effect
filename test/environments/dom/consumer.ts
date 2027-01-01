@@ -165,6 +165,15 @@ export function trackWindowKeys<T extends typeof window>(target: T) {
 	return addReversibleEventListener(target, 'keydown', event => void event.key);
 }
 
+// the event type can depend on a type parameter as well
+export function track<K extends keyof HTMLElementEventMap>(
+	element: HTMLButtonElement,
+	type: K,
+	listener: (event: HTMLElementEventMap[K]) => void
+) {
+	return addReversibleEventListener(element, type, listener);
+}
+
 export function trackCustomEvents<T extends EventTarget>(target: T) {
 	return addReversibleEventListener(target, 'keydown', event => {
 		// @ts-expect-error an event target in general has no known events
