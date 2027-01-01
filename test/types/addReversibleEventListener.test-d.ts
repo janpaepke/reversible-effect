@@ -72,6 +72,13 @@ describe('addReversibleEventListener', () => {
 		addReversibleEventListener(document, 'click', function () {
 			expectTypeOf(this).toEqualTypeOf<Document>();
 		});
+		// listeners of subclasses don't know the members the subclass adds
+		class CustomElement extends HTMLElement {
+			custom = true;
+		}
+		addReversibleEventListener(new CustomElement(), 'click', function () {
+			expectTypeOf(this).toEqualTypeOf<HTMLElement>();
+		});
 	});
 
 	test('types augmented event maps', () => {

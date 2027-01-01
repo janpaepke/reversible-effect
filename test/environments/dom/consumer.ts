@@ -154,6 +154,47 @@ export class ClickCounter extends HTMLElement {
 	}
 }
 
+declare const clickCounter: ClickCounter;
+addReversibleEventListener(clickCounter, 'click', function onClick(event) {
+	clickCounter.removeEventListener('click', onClick);
+	void event.button;
+});
+
+// elements can declare events of their own before or after the native ones
+interface Tab extends HTMLElement {
+	label: string;
+	addEventListener(type: 'selected', listener: (this: HTMLElement, event: CustomEvent<number>) => unknown): void;
+	addEventListener<K extends keyof HTMLElementEventMap>(
+		type: K,
+		listener: (this: Tab, event: HTMLElementEventMap[K]) => unknown,
+		options?: boolean | AddEventListenerOptions
+	): void;
+}
+declare const tab: Tab;
+addReversibleEventListener(tab, 'click', function (event) {
+	void [this.label, event.button];
+});
+
+interface Player extends HTMLElement {
+	volume: number;
+	addEventListener<K extends keyof HTMLElementEventMap>(
+		type: K,
+		listener: (this: Player, event: HTMLElementEventMap[K]) => unknown,
+		options?: boolean | AddEventListenerOptions
+	): void;
+	addEventListener(type: 'started', listener: (this: HTMLElement, event: CustomEvent<number>) => unknown): void;
+	addEventListener(type: 'stopped', listener: (this: HTMLElement, event: CustomEvent<number>) => unknown): void;
+	addEventListener(
+		type: string,
+		listener: EventListenerOrEventListenerObject,
+		options?: boolean | AddEventListenerOptions
+	): void;
+}
+declare const player: Player;
+addReversibleEventListener(player, 'click', function (event) {
+	void [this.volume, event.button];
+});
+
 export function trackKeys<T extends HTMLElement>(element: T) {
 	return addReversibleEventListener(element, 'keydown', function onKeydown(event) {
 		element.removeEventListener('keydown', onKeydown);

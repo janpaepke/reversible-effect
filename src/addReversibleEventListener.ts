@@ -78,6 +78,24 @@ export type EventMapOf<T> = UnionToIntersection<MatchingEventMaps<DescribedTarge
 
 type IsIdentical<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 
+/**
+ * The `this` of a native listener: the class `Target` inherits `addEventListener` from, without the members subclasses add.
+ * The method declares it for its listeners. It is only used if it has the very same method. Otherwise, such as for targets
+ * with overloads of their own, `this` can depend on the event, so it is the target itself.
+ */
+type ListenerThis<Target> = Target extends { addEventListener: infer Method }
+	? Method extends {
+			(type: never, listener: infer TypedListener, ...args: never[]): unknown;
+			(...args: never[]): unknown;
+		}
+		? ThisParameterType<TypedListener> extends { addEventListener: infer DeclaredMethod }
+			? IsIdentical<Method, DeclaredMethod> extends true
+				? ThisParameterType<TypedListener>
+				: Target
+			: Target
+		: Target
+	: Target;
+
 type GlobalMethod = typeof globalThis extends { addEventListener: infer Method } ? Method : unknown;
 
 /**
@@ -150,7 +168,7 @@ function addReversibleEventListener<T extends GenericInterface, K extends keyof 
 	target: T & ([T] extends [object] ? unknown : never),
 	type: K,
 	// oxlint-disable-next-line typescript/no-explicit-any -- as natively, `unknown` is circular for `() => cleanup()`
-	listener: (this: DescribedTarget<T>, ev: EventMapOf<T>[K]) => any,
+	listener: (this: ListenerThis<DescribedTarget<T>>, ev: EventMapOf<T>[K]) => any,
 	options?: AddListenerOptions
 ): () => void;
 
