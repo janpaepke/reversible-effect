@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { requestReversibleIdleCallback } from '../src';
+import { requestReversibleIdleCallback } from '../../src';
 
 afterEach(() => {
 	vi.restoreAllMocks();

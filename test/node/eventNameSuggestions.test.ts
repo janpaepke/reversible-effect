@@ -6,7 +6,7 @@ const file = fileURLToPath(new URL('eventNameSuggestions.virtual.ts', import.met
 
 /** The names an editor suggests while the cursor is at `|`. */
 function getSuggestions(code: string): string[] {
-	const source = `import { addReversibleEventListener } from '../src';\n${code}`;
+	const source = `import { addReversibleEventListener } from '../../src';\n${code}`;
 	using api = new API();
 	using snapshot = api.createSnapshot({
 		openFiles: [file],

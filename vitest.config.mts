@@ -1,17 +1,13 @@
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
-// read files or run TypeScript, which browsers can't
-const nodeTests = ['test/eventMaps.test.ts', 'test/eventNameSuggestions.test.ts'];
-
 export default defineConfig({
 	test: {
 		projects: [
 			{
 				test: {
 					name: 'browser',
-					include: ['test/**/*.test.ts'],
-					exclude: nodeTests,
+					include: ['test/browser/**/*.test.ts'],
 					browser: {
 						enabled: true,
 						headless: true,
@@ -22,12 +18,13 @@ export default defineConfig({
 				},
 			},
 			{
-				test: { name: 'node', include: nodeTests },
+				// tests that read files or run TypeScript, which browsers can't
+				test: { name: 'node', include: ['test/node/**/*.test.ts'] },
 			},
 			{
 				test: {
 					name: 'types',
-					typecheck: { enabled: true, only: true, include: ['test/**/*.test-d.ts'] },
+					typecheck: { enabled: true, only: true, include: ['test/types/**/*.test-d.ts'] },
 				},
 			},
 		],

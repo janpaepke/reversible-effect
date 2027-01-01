@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = fileURLToPath(new URL('../..', import.meta.url));
 
 test('generated event maps match the installed TypeScript version', async () => {
 	const { generate } = await import(resolve(root, 'scripts/generate-event-maps.mjs'));

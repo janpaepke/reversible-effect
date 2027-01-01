@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
-import { setReversibleTimeout } from '../src';
+import { setReversibleTimeout } from '../../src';
 
 describe('setReversibleTimeout', () => {
 	beforeAll(() => {

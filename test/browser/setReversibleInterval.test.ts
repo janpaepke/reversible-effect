@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
-import { setReversibleInterval } from '../src';
+import { setReversibleInterval } from '../../src';
 
 describe('setReversibleInterval', () => {
 	beforeAll(() => {

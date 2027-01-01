@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { requestReversibleAnimationFrame } from '../src';
+import { requestReversibleAnimationFrame } from '../../src';
 
 /** Resolves once the browser has run every animation frame callback requested before. */
 const nextFrame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));

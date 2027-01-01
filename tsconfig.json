@@ -14,7 +14,6 @@
 		"noUnusedLocals": true,
 		"noUnusedParameters": true
 	},
-	"include": ["src", "test/*.ts"],
-	"exclude": ["test/eventMaps.test.ts", "test/eventNameSuggestions.test.ts"],
+	"include": ["src", "test/browser", "test/types"],
 	"references": [{ "path": "./tsconfig.node.json" }]
 }
