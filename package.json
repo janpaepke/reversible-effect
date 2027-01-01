@@ -66,12 +66,11 @@
 		"format:fix": "oxfmt",
 		"generate:event-maps": "node scripts/generate-event-maps.mjs",
 		"generate:toc": "markdown-toc-gen insert README.md",
-		"scripts:check-git": "git diff-index --quiet HEAD -- || (echo 'Error: Git repository is not clean. Please commit or stash changes.' && exit 1)",
 		"release:patch": "npm version patch",
 		"release:minor": "npm version minor",
 		"release:major": "npm version major",
-		"preversion": "npm run scripts:check-git && git pull",
-		"postversion": "git push && git push --tags"
+		"preversion": "git pull --ff-only",
+		"postversion": "git push --atomic --follow-tags"
 	},
 	"repository": {
 		"type": "git",
