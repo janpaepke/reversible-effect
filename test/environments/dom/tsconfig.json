@@ -7,5 +7,5 @@
 		"lib": ["esnext", "dom"],
 		"types": []
 	},
-	"files": ["consumer.ts", "globals.ts", "windowGlobals.ts", "eventMaps.generated.ts"]
+	"files": ["consumer.ts", "globals.ts", "selfCleanup.ts", "windowGlobals.ts", "eventMaps.generated.ts"]
 }

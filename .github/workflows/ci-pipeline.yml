@@ -102,8 +102,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # Versions consumers may still use, which can reject types the installed one accepts.
-        typescript-version: ['5.9', '6.0']
+        # The oldest supported version and the latest minor of each newer major before the installed one.
+        # They can reject types the installed one accepts.
+        typescript-version: ['4.5', '5.9', '6.0']
     steps:
       - uses: actions/checkout@v7
       - name: Use Node.js 26
@@ -118,6 +119,9 @@ jobs:
         with:
           name: dist
           path: dist
+      - name: Install matching Node Types
+        # The latest ones don't support old TypeScript versions.
+        run: npm install --no-save "@types/node@ts${{ matrix.typescript-version }}"
       - name: Check Types
         env:
           TS_VERSION: ${{ matrix.typescript-version }}
@@ -127,7 +131,8 @@ jobs:
             set -e
             tsc --version | grep -F "Version $TS_VERSION."
             for environment in test/environments/*; do
-              project="$environment/tsconfig.compat.json"
+              project="$environment/tsconfig.ts$TS_VERSION.json"
+              [ -f "$project" ] || project="$environment/tsconfig.compat.json"
               [ -f "$project" ] || project="$environment/tsconfig.json"
               echo "$project"
               tsc -p "$project"

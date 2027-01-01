@@ -139,7 +139,6 @@ addReversibleEventListener(new CustomElement(), 'focus', event => {
 export class ClickCounter extends HTMLElement {
 	clicks = 0;
 	stopCounting = addReversibleEventListener(this, 'click', () => void this.clicks++);
-	stopAfterFirst = addReversibleEventListener(this, 'click', () => this.stopAfterFirst());
 
 	connectedCallback() {
 		addReversibleEventListener(this, 'click', this.onClick);
@@ -233,9 +232,6 @@ addReversibleEventListener(socketOrSource, 'close', event => {
 	// @ts-expect-error an event source has no such event
 	void event.code;
 });
-
-// a listener can call the cleanup it belongs to
-export const stopListening = addReversibleEventListener(document, 'click', () => stopListening());
 
 // errors are reported for the wrong argument, not for the whole call
 addReversibleEventListener(

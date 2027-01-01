@@ -1,0 +1,9 @@
+// TypeScript 4.5 knows neither `nodenext` nor `exports`, so the package is resolved through `types` in its package.json.
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"module": "commonjs",
+		"moduleResolution": "node",
+		"paths": { "reversible-effect": ["../../.."] }
+	}
+}
