@@ -2,11 +2,6 @@
 import { addReversibleEventListener, setReversibleTimeout } from 'reversible-effect';
 
 // the worker's global scope receives typed messages
-addReversibleEventListener(self, 'message', event => {
-	const data: unknown = event.data;
-	void data;
-});
-
 addReversibleEventListener(globalThis, 'message', event => {
 	const data: unknown = event.data;
 	void data;
