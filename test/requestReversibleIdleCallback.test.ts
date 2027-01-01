@@ -5,13 +5,16 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-/** Resolves once the browser has run every idle callback requested before. */
-const idle = () => new Promise<void>(resolve => requestIdleCallback(() => resolve()));
+// without a timeout, a busy browser may never run the callbacks
+const options = { timeout: 1000 };
+
+/** Resolves once the browser has run every idle callback requested before with the same options. */
+const idle = () => new Promise<void>(resolve => requestIdleCallback(() => resolve(), options));
 
 describe('requestReversibleIdleCallback', () => {
 	test('triggers', async () => {
 		const callback = vi.fn();
-		requestReversibleIdleCallback(callback);
+		requestReversibleIdleCallback(callback, options);
 		expect(callback).not.toHaveBeenCalled();
 		await idle();
 		expect(callback).toHaveBeenCalledTimes(1);
@@ -20,12 +23,12 @@ describe('requestReversibleIdleCallback', () => {
 	test('passes options', () => {
 		const callback = vi.fn();
 		const request = vi.spyOn(window, 'requestIdleCallback');
-		requestReversibleIdleCallback(callback, { timeout: 1000 });
-		expect(request).toHaveBeenCalledWith(callback, { timeout: 1000 });
+		requestReversibleIdleCallback(callback, options);
+		expect(request).toHaveBeenCalledWith(callback, options);
 	});
 	test('cancels', async () => {
 		const callback = vi.fn();
-		const cancel = requestReversibleIdleCallback(callback);
+		const cancel = requestReversibleIdleCallback(callback, options);
 		cancel();
 		await idle();
 		expect(callback).not.toHaveBeenCalled();
