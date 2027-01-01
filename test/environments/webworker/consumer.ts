@@ -1,7 +1,7 @@
 // Consumes the published declarations inside a dedicated web worker.
 import { addReversibleEventListener, setReversibleTimeout } from 'reversible-effect';
 
-// the worker's global scope receives typed messages
+// messages on globalThis are typed
 addReversibleEventListener(globalThis, 'message', event => {
 	const data: unknown = event.data;
 	void data;
